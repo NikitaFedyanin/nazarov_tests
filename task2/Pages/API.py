@@ -15,6 +15,3 @@ class API:
         for i in response:
             if name == i['name'] :
                 requests.post(self.api_del_quot, json={'quota_id': i['_id']})
-
-api = API()
-api.delete_quota('A')
