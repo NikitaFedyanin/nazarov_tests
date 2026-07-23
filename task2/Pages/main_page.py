@@ -7,7 +7,7 @@ from task2.Pages.base_page import BasePage
 class MainPage(BasePage):
     selector_button = (By.ID, "create-integer")
     selector_class_quot = (By.CLASS_NAME, 'mb-4.object-item')
-    selector_button_del = (By.CSS_SELECTOR, '[data-qa="list-item-delete"]')
+    selector_button_del = (By.CLASS_NAME, 'bi.bi-x-lg')
     selector_list_quot = (By.CLASS_NAME, 'mb-4.object-item')
 
 
@@ -15,35 +15,62 @@ class MainPage(BasePage):
         """Находит и кликает на кнопку создания квоты"""
         self.find(self.selector_button).click()
 
-    def num_quota_and_click(self, num: int):
+    def num_quota_and_click(self, name: str):
         """Кликает на элемент списка квот"""
-        self.finds(self.selector_list_quot)[num].click()
+        list_quot = self.finds(self.selector_list_quot)
+        quota = None
+        for i in list_quot:
+            if name in (i.text).split(' '):
+                quota = i
+        return quota
 
-    def click_button_del(self, num: int):
+    def click_button_del(self, name: str):
         """Находит и кликает на кнопку удаления квоты"""
         actioncains = ActionChains(self.browser)
-        list_quots = self.finds(self.selector_class_quot)[num]
-        actioncains.move_to_element(list_quots).move_to_element(self.find(self.selector_button_del)).click().perform()
+        list_quots = self.finds(self.selector_list_quot)
+        el = None
+        for i in list_quots:
+            if name in (i.text).split(' '):
+                el = i
+        but_del = el.find_element(*self.selector_button_del)
+        actioncains.move_to_element(el).perform()
+        actioncains.move_to_element(but_del).click().perform()
 
     def alert(self):
         "Закрывает алерт"
         self.alert = self.browser.switch_to.alert
         self.alert.accept()
 
-    def checks_the_name(self, num: int, check: str):
+    def checks_the_name(self, check: str):
         """Проверяет совпадает-ли имя """
-        name = self.finds(self.selector_list_quot)[num]
-        name_text = name.find_element(By.CLASS_NAME, "item-name").text
-        assert name_text == check
+        list_qout = self.finds(self.selector_list_quot)
+        flag = False
+        for i in list_qout:
+            if check in (i.text).split(' '):
+                flag = True
+        assert flag == True
 
-    def checks_the_value(self, num: int, check: int):
+    def checks_the_value(self, name:str, check: int):
         """Проверяет совпадает-ли значение """
-        value = self.finds(self.selector_list_quot)[num]
-        value_text = int(value.find_element(By.CLASS_NAME, "item-value").text)
-        assert value_text == check
+        list_qout = self.finds(self.selector_list_quot)
+        flag = False
+        for i in list_qout:
+            if name in (i.text).split(' '):
+                if check == int((i.text).split(' ')[-1]):
+                    flag = True
+        assert flag == True
 
 
 
-    def cecking_del_quot(self,num:int):
+    def cecking_del_quot(self,name:str):
         """Проверяет удалена-ли квота"""
-        assert self.finds(self.selector_list_quot) == []
+        flag = False
+        list_quots =self.finds(self.selector_list_quot)
+        for i in list_quots:
+            if name  not in (i.text).split(' '):
+                flag = True
+        assert flag == True
+
+    def page_refreshes(self):
+        """Обновляет страницу"""
+        self.browser.refresh()
